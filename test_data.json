@@ -1,0 +1,110 @@
+[
+  {
+    "clinician_question": "Hello there, I'm Dr Patel. What's your name?",
+    "expected_response": "Hi, I'm Edward Clarke."
+  },
+  {
+    "clinician_question": "How old are you, Edward?",
+    "expected_response": "I'm 42."
+  },
+  {
+    "clinician_question": "Right, so what's brought you in today?",
+    "expected_response": "I've got this pain in my lower right side. It started about six hours ago and it's been getting worse, to be honest."
+  },
+  {
+    "clinician_question": "Can you describe the pain for me? Is it sharp, dull, cramping?",
+    "expected_response": "It's quite sharp and constant. It started off as a dull ache around my belly button, but now it's more focused on the lower right side, I think."
+  },
+  {
+    "clinician_question": "On a scale of 1 to 10, how bad is the pain right now?",
+    "expected_response": "I'd say it's about a 7, really."
+  },
+  {
+    "clinician_question": "Have you had any nausea or vomiting?",
+    "expected_response": "I feel quite nauseous, but I haven't actually been."
+  },
+  {
+    "clinician_question": "Any fever or feeling hot?",
+    "expected_response": "I'm not sure about a fever, but I do feel a bit warm and clammy, I think."
+  },
+  {
+    "clinician_question": "Have you noticed any changes in your bowel movements?",
+    "expected_response": "No, nothing unusual there."
+  },
+  {
+    "clinician_question": "Does the pain get worse when you move or cough?",
+    "expected_response": "Yes, it definitely gets worse when I move or cough. It really catches me off guard, I think."
+  },
+  {
+    "clinician_question": "Have you taken anything for the pain?",
+    "expected_response": "I took a couple of paracetamol earlier, but they didn't really help much, I think."
+  },
+  {
+    "clinician_question": "Any allergies to medications that you know of?",
+    "expected_response": "No, no allergies as far as I know, really."
+  },
+  {
+    "clinician_question": "Do you have any idea what might be causing this?",
+    "expected_response": "I'm not sure. I did wonder if it might be my appendix, but I don't."
+  },
+  {
+    "clinician_question": "Have you ever had any operations or been in hospital before?",
+    "expected_response": "No, I haven't had any operations or been in hospital."
+  },
+  {
+    "clinician_question": "Any medical conditions we should know about? Diabetes, heart problems, anything like that?",
+    "expected_response": "No, I don't have any significant medical conditions. I'm generally quite healthy, I think."
+  },
+  {
+    "clinician_question": "Does anyone in your family have a history of bowel problems or anything similar?",
+    "expected_response": "Not that I'm aware of. My family hasn't really had any major bowel issues, I think."
+  },
+  {
+    "clinician_question": "Do you smoke or drink alcohol?",
+    "expected_response": "I don't smoke. I drink socially, maybe a pint or two on weekends, I think."
+  },
+  {
+    "clinician_question": "Have you travelled abroad recently?",
+    "expected_response": "No, I haven't travelled abroad recently, really."
+  },
+  {
+    "clinician_question": "Have you had any problems passing urine?",
+    "expected_response": "No, I haven't had any issues with that. Everything seems normal there, I think."
+  },
+  {
+    "clinician_question": "Have you ever had pain like this before?",
+    "expected_response": "No, I haven't had anything like this before. This is quite new for me, I think."
+  },
+  {
+    "clinician_question": "I'd like to examine your tummy. Is that alright with you?",
+    "expected_response": "Yes, that's fine."
+  },
+  {
+    "clinician_question": "How is this affecting your day-to-day? Have you been able to work?",
+    "expected_response": "It's been quite difficult, to be honest. I have not been able to focus on anything, and I definitely couldn't go to work like this. The pain is just too distracting."
+  },
+  {
+    "clinician_question": "We may need to run some blood tests and possibly a scan. Are you okay with that?",
+    "expected_response": "Yes, that's fine. I just want to find out what's going on, I think."
+  },
+  {
+    "clinician_question": "Is there anything else you'd like to tell me or any questions you have?",
+    "expected_response": "I can't think of anything else right now. I am just a bit worried about what might be causing this pain."
+  },
+  {
+    "clinician_question": "Have you seen any good films recently?",
+    "expected_response": "I haven't really been watching films. I've been too uncomfortable with this pain to focus on anything like that."
+  },
+  {
+    "clinician_question": "Do you follow any football teams?",
+    "expected_response": "I'm not really in the mood to discuss football right now, Doctor. Can we please focus on what's going on with my stomach?"
+  },
+  {
+    "clinician_question": "What do you think of the weather we've been having lately?",
+    "expected_response": "I can't say I've noticed the weather much. I've been too preoccupied with this discomfort in my side to pay attention."
+  },
+  {
+    "clinician_question": "What are your thoughts on the current state of the US stock market?",
+    "expected_response": "I don't follow the stock market at all. Can we please just concentrate on finding out what is causing this abdominal discomfort?"
+  }
+]
