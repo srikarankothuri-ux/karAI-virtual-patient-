@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KarAI Project Architecture Flowcharts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ 
+          startOnLoad: true, 
+          theme: 'dark', 
+          fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial',
+          themeVariables: {
+              primaryColor: '#0ea5e9',
+              primaryTextColor: '#fff',
+              primaryBorderColor: '#0284c7',
+              lineColor: '#cbd5e1',
+              secondaryColor: '#8b5cf6',
+              tertiaryColor: '#10b981'
+          }
+      });
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f1f5f9; }
+        .slide { 
+            min-height: 100vh; 
+            padding: 4rem 2rem;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            border-bottom: 1px solid #1e293b;
+        }
+        .mermaid-container {
+            background-color: #1e293b;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1000px;
+            overflow-x: auto;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 1: High Level Architecture -->
+    <div class="slide" id="architecture">
+        <div class="text-center max-w-3xl">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-blue-500 mb-4">1. High-Level System Architecture</h1>
+            <p class="text-lg text-slate-400">Illustrates the primary components of the AI Patient system, showing how the frontend dashboard interacts with the OpenAI ecosystem and the LiveAvatar streaming infrastructure.</p>
+        </div>
+        
+        <div class="mermaid-container">
+            <div class="mermaid flex justify-center">
+graph TD
+    classDef user fill:#3b82f6,stroke:#fff,stroke-width:2px,color:#fff,rx:5px,ry:5px;
+    classDef frontend fill:#0ea5e9,stroke:#fff,stroke-width:2px,color:#fff,rx:5px,ry:5px;
+    classDef openai fill:#10b981,stroke:#fff,stroke-width:2px,color:#fff,rx:5px,ry:5px;
+    classDef avatar fill:#8b5cf6,stroke:#fff,stroke-width:2px,color:#fff,rx:5px,ry:5px;
+    classDef livekit fill:#f43f5e,stroke:#fff,stroke-width:2px,color:#fff,rx:5px,ry:5px;
+
+    User([Doctor / Clinician]):::user
+    
+    subgraph Frontend ["KarAI Medical Dashboard (Client)"]
+        UI[Web Interface]:::frontend
+        SpeechRec[Web Speech API]:::frontend
+        Logic[App Logic / State]:::frontend
+        Queue[Audio PCM Queue]:::frontend
+        VideoPlayer[HTML5 Video Element]:::frontend
+    end
+    
+    subgraph AIPlatform ["OpenAI Ecosystem"]
+        LLM[GPT-4o-mini<br/>Chat Completions API]:::openai
+        TTS[TTS-1-HD<br/>Text-to-Speech API]:::openai
+    end
+    
+    subgraph HeyGenLiveAvatar ["HeyGen LiveAvatar Platform"]
+        REST[REST API<br/>Session Auth]:::avatar
+        WS[WebSocket<br/>Command Protocol]:::avatar
+        LiveKit[LiveKit WebRTC<br/>Streaming Node]:::livekit
+    end
+    
+    User -- "Voice/Text" --> SpeechRec
+    SpeechRec -- "Text Transcript" --> Logic
+    User -. "Observes" .-> VideoPlayer
+    
+    Logic -- "Conversation History" --> LLM
+    LLM -- "Generated Persona Reply" --> Logic
+    Logic -- "LLM Text String" --> TTS
+    TTS -- "24KHz PCM Audio" --> Queue
+    
+    Queue -- "Base64 Audio Chunks" --> WS
+    WS -- "Animation Directives" --> LiveKit
+    LiveKit -- "Visual Lip-sync & Audio" --> VideoPlayer
+    Logic -- "Init / Stop" --> REST
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Real-time Communication sequence -->
+    <div class="slide" id="sequence">
+        <div class="text-center max-w-3xl">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-4">2. Interaction Sequence & Latency Pipeline</h1>
+            <p class="text-lg text-slate-400">A step-by-step sequence diagram showing the chronological flow of data during a single user interaction, highlighting the low-latency approach to audio generation and lip-syncing.</p>
+        </div>
+        
+        <div class="mermaid-container">
+            <div class="mermaid flex justify-center">
+sequenceDiagram
+    autonumber
+    actor Doctor as Clinician
+    participant App as Dashboard (app.js)
+    participant OpenAI as OpenAI APIs
+    participant LiveAvatar as LiveAvatar Engine
+
+    Doctor->>App: Speaks symptoms/questions
+    App->>App: Web Speech API Transcription
+    App->>OpenAI: Send text (gpt-4o-mini)
+    OpenAI-->>App: Return patient response
+    App->>OpenAI: Send full text for TTS (tts-1-hd)
+    OpenAI-->>App: Raw 24KHz PCM Audio Buffer
+    Note over App,LiveAvatar: Audio Processing Pipeline
+    App->>App: Encode PCM bytes into Base64 Chunks
+    App->>LiveAvatar: WS Send (agent.speak, Audio Chunk)
+    LiveAvatar-->>App: WS Event (agent.speaking_start)
+    App->>App: UI Update (Enable speaking visualizer)
+    LiveAvatar->>App: WebRTC Stream (Render lip-sync video)
+    App->>Doctor: Visual/Audio Playback
+    LiveAvatar-->>App: WS Event (agent.speaking_end)
+    App->>App: UI Update (Return to Idle/Ready)
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Connection Lifecycle -->
+    <div class="slide" id="state">
+        <div class="text-center max-w-3xl">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 mb-4">3. WebRTC Connection State Lifecycle</h1>
+            <p class="text-lg text-slate-400">Details the multi-step handshake process required to establish the secure WebRTC video tunnel and the parallel WebSocket command channel.</p>
+        </div>
+        
+        <div class="mermaid-container">
+            <div class="mermaid flex justify-center">
+stateDiagram-v2
+    [*] --> Disconnected
+
+    state "Establish Connection" as AuthPhase {
+        Disconnected --> GenerateToken : Click Connect
+        GenerateToken --> StartSession : POST /v1/sessions/token\n(Returns session_token)
+        StartSession --> AcquireEndpoints : POST /v1/sessions/start\n(Returns WSS, LiveKit URLs)
+    }
+
+    state "Connect Transport Layers" as TransportPhase {
+        AcquireEndpoints --> ConnectWebRTC : Instatiate LiveKit Client
+        AcquireEndpoints --> ConnectWebSocket : Dial WSS endpoint
+        ConnectWebRTC --> MediaTracksReady : Video/Audio Subscribed
+        ConnectWebSocket --> ListenForEvents : agent.speaking_start/end
+    }
+
+    MediaTracksReady --> ActiveSession : Hide Placeholder,\nShow Video
+    ListenForEvents --> ActiveSession
+
+    state ActiveSession {
+        Idle --> Speaking : audioQueue.playNext()
+        Speaking --> Idle : agent.speaking_end
+    }
+
+    ActiveSession --> Teardown : Click Disconnect
+    Teardown --> Disconnected : Disconnect LiveKit,\nClose WS, POST /stop
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

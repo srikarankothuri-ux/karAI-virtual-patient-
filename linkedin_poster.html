@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KarAI - LinkedIn Poster</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 1080x1350 is the optimal 4:5 aspect ratio for LinkedIn portrait posts */
+        .poster {
+            width: 1080px;
+            height: 1350px;
+            background: radial-gradient(circle at 50% 0%, #111f36 0%, #060d1a 60%, #03060c 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #e8edf5;
+        }
+
+        /* Glowing background elements */
+        .glow-blue {
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(56,189,248,0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .glow-purple {
+            position: absolute;
+            bottom: -200px;
+            left: -200px;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(167,139,250,0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .header {
+            padding: 80px 80px 40px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo {
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #38bdf8;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .main-content {
+            padding: 0 80px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        h1 {
+            font-size: 5.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #38bdf8 0%, #a78bfa 50%, #fb7185 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 2.2rem;
+            font-weight: 400;
+            color: #8899b4;
+            max-width: 800px;
+            line-height: 1.4;
+            margin-bottom: 60px;
+        }
+
+        .showcase-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 60px;
+            gap: 40px;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            border-radius: 30px;
+            background: #0c1929;
+            border: 2px solid #1a2d4a;
+            padding: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .avatar-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .live-badge {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            background: rgba(251, 113, 133, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(251, 113, 133, 0.3);
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            flex: 1;
+        }
+
+        .metric-card {
+            background: rgba(12, 25, 41, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid #1a2d4a;
+            border-radius: 24px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .metric-value {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #8899b4;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: auto;
+            margin-bottom: 60px;
+        }
+
+        .tech-pill {
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pill-blue { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.4); color: #38bdf8; }
+        .pill-purple { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.4); color: #a78bfa; }
+        .pill-green { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.4); color: #34d399; }
+        .pill-rose { background: rgba(251,113,133,0.1); border-color: rgba(251,113,133,0.4); color: #fb7185; }
+
+        .footer {
+            padding: 40px 80px;
+            border-top: 1px solid #1a2d4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            background: rgba(6, 13, 26, 0.8);
+        }
+
+        .url {
+            font-size: 1.5rem;
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        .tag {
+            font-size: 1.5rem;
+            color: #8899b4;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="poster">
+        <div class="glow-blue"></div>
+        <div class="glow-purple"></div>
+
+        <div class="header">
+            <!-- Using the local logo -->
+            <img src="karai_logo.png" alt="KarAI Logo" class="logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNjAiPjx0ZXh0IHk9IjQwIiBmaWxsPSIjMzhiZGY4IiBmb250LWZhbWlseT0iSW50ZXIiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI5MDAiPkthckFJPC90ZXh0Pjwvc3ZnPg=='">
+            <div class="badge">Project Showcase</div>
+        </div>
+
+        <div class="main-content">
+            <h1>Next-Gen Clinical<br>Training Simulation</h1>
+            <p class="subtitle">A real-time, voice-driven AI patient avatar running entirely in the browser. No backend servers required.</p>
+
+            <div class="showcase-container">
+                <div class="avatar-container">
+                    <!-- Using the local patient avatar -->
+                    <img src="uk_male_patient.png" alt="AI Patient Avatar" class="avatar-image">
+                    <div class="live-badge">
+                        <div class="live-dot"></div>
+                        LIVE WEBRTC
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: #34d399;">~2.7s</div>
+                        <div class="metric-label">End-to-End Latency</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: #38bdf8;">0.742</div>
+                        <div class="metric-label">ROUGE-L Accuracy Score</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: #a78bfa;">Zero</div>
+                        <div class="metric-label">Backend Server Dependencies</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tech-stack">
+                <div class="tech-pill pill-green">🧠 GPT-4o-mini</div>
+                <div class="tech-pill pill-blue">🔊 OpenAI TTS</div>
+                <div class="tech-pill pill-rose">👥 HeyGen LiveAvatar</div>
+                <div class="tech-pill pill-purple">⚡ LiveKit WebRTC</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="url">🏥 AI Medical Education</div>
+            <div class="tag">#HealthTech #GenerativeAI #WebRTC</div>
+        </div>
+    </div>
+
+</body>
+</html>

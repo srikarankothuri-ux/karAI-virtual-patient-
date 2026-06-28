@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KarAI Medical Dashboard</title>
+    <link rel="stylesheet" href="index.css?v=6">
+    <!-- Premium Fonts: Inter for UI, Outfit for Headings -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Material Symbols Sparse (Sharp variant for premium feel) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+</head>
+
+<body>
+    <!-- Ambient mesh gradients -->
+    <div class="ambient-gradient bg-teal"></div>
+    <div class="ambient-gradient bg-violet"></div>
+
+    <div class="app-container">
+        <!-- Sleek Command Bar Top Navigation -->
+        <nav class="top-nav">
+            <div class="nav-brand">
+                <img src="karai_logo.png" alt="KarAI Logo" class="brand-logo">
+                <span class="logo-text">KarAI</span>
+                <span class="separator">/</span>
+                <span class="breadcrumb">Session A93B2</span>
+            </div>
+
+            <div class="nav-controls">
+                <div class="status-indicator">
+                    <span class="dot disconnected" id="system-status-dot"></span>
+                    <span id="system-status">Offline</span>
+                </div>
+                <button id="api-connection-btn" class="btn-connect">
+                    <span class="material-symbols-sharp">sensors</span> Connect
+                </button>
+            </div>
+        </nav>
+
+        <!-- Premium Edge-to-Edge Grid Layout -->
+        <main class="main-content">
+            <!-- Left Grid Column: Hero Avatar -->
+            <section class="avatar-column">
+                <div class="avatar-wrapper" id="avatar-wrapper">
+                    <!-- HeyGen Interactive Streaming Avatar Video Stream -->
+                    <video id="avatar-video" autoplay playsinline class="avatar-video"></video>
+                    <!-- Fallback/Loading static avatar before WebRTC connects -->
+                    <img src="uk_male_patient.png" alt="Male AI Patient" class="avatar-portrait loader-img"
+                        id="avatar-placeholder">
+
+                    <!-- High-tech Audio Visualizer / Speaking overlay -->
+                    <div class="speaking-indicator" id="speaking-rings">
+                        <div class="bar bar-1"></div>
+                        <div class="bar bar-2"></div>
+                        <div class="bar bar-3"></div>
+                        <div class="bar bar-4"></div>
+                        <div class="bar bar-5"></div>
+                    </div>
+                </div>
+
+                <!-- Hidden action buttons to prevent app.js breaking -->
+                <div style="display: none;">
+                    <button id="start-avatar-btn">Start Avatar</button>
+                    <button id="stop-avatar-btn">Stop Avatar</button>
+                </div>
+            </section>
+
+            <!-- Right Grid Column: Minimal Chat Thread -->
+            <section class="chat-column">
+                <div class="chat-history-wrapper" id="chat-history-wrapper">
+                    <div class="chat-log-container" id="chat-history">
+                        <!-- System message at start -->
+                        <div class="system-notice">
+                            Session initialized. Awaiting WebRTC connection.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Command Bar docked strictly to the right column -->
+                <div class="floating-omni-bar">
+                    <span class="badge" id="recording-badge" style="display: none;">Listening...</span>
+                    <div class="input-pill" id="input-pill">
+                        <button id="mic-btn" class="mic-btn" title="Tap to Talk" disabled>
+                            <span class="material-symbols-sharp mic-icon">mic</span>
+                        </button>
+                        <input type="text" class="transcript-content" id="transcript-content"
+                            placeholder="Ask a clinical question..." disabled autocomplete="off">
+                        <button id="send-btn" class="send-btn" title="Send message">
+                            <span class="material-symbols-sharp">keyboard_return</span>
+                        </button>
+                    </div>
+                    <p class="instruction-text" id="instruction-text">KarAI core models can err. Always verify
+                        diagnostics.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- On-Screen Debug Logger -->
+        <div id="debug-logger" style="display: none;">
+            <div class="debug-header">System Logs</div>
+            <span id="debug-logs-content"></span>
+        </div>
+    </div>
+
+    <!-- Hidden audio for OpenAI TTS fallback/playback -->
+    <audio id="openai-tts-audio" style="display: none;"></audio>
+
+    <!-- LiveKit Client SDK (Used by HeyGen WebRTC) -->
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+
+    <!-- Application Logic -->
+    <script src="api_keys.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Srikaran Kothuri — Resume</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent:    #1a56db;
+      --accent-lt: #e8f0fe;
+      --text-1:    #111827;
+      --text-2:    #374151;
+      --text-3:    #6b7280;
+      --rule:      #e5e7eb;
+      --page-w:    210mm;
+      --page-h:    297mm;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.2pt;
+      color: var(--text-1);
+      background: #f3f4f6;
+      line-height: 1.45;
+    }
+
+    /* ── Page shell ── */
+    .page {
+      width: var(--page-w);
+      min-height: var(--page-h);
+      margin: 24px auto;
+      background: #fff;
+      padding: 14mm 14mm 12mm;
+      box-shadow: 0 4px 30px rgba(0,0,0,.12);
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2.5px solid var(--accent);
+      margin-bottom: 10px;
+    }
+    .header-left h1 {
+      font-size: 22pt;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-1);
+    }
+    .header-left .tagline {
+      font-size: 10pt;
+      font-weight: 500;
+      color: var(--accent);
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+    .header-right {
+      text-align: right;
+      font-size: 8.8pt;
+      color: var(--text-2);
+      line-height: 1.7;
+      flex-shrink: 0;
+    }
+    .header-right a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ── Section ── */
+    section { margin-bottom: 9px; }
+
+    .section-title {
+      font-size: 7.8pt;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 3px;
+      margin-bottom: 7px;
+    }
+
+    /* ── Summary ── */
+    .summary {
+      font-size: 9.8pt;
+      color: var(--text-2);
+      line-height: 1.55;
+    }
+
+    /* ── Skills grid ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px 12px;
+    }
+    .skill-category strong {
+      font-size: 8.4pt;
+      font-weight: 600;
+      color: var(--text-1);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .skill-category span {
+      font-size: 8.5pt;
+      color: var(--text-3);
+    }
+
+    /* ── Experience / Project block ── */
+    .entry {
+      margin-bottom: 9px;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .entry-title {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .entry-subtitle {
+      font-size: 8.8pt;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+    .entry-date {
+      font-size: 8.4pt;
+      color: var(--text-3);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .entry ul {
+      margin-top: 4px;
+      padding-left: 14px;
+      list-style: disc;
+    }
+    .entry ul li {
+      font-size: 9.2pt;
+      color: var(--text-2);
+      margin-bottom: 3px;
+      line-height: 1.5;
+    }
+    .entry ul li strong {
+      color: var(--text-1);
+      font-weight: 600;
+    }
+
+    /* ── Tech tag pill ── */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .tag {
+      background: var(--accent-lt);
+      color: var(--accent);
+      font-size: 7.6pt;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.2px;
+    }
+
+    /* ── Education ── */
+    .edu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .edu-school {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .edu-degree {
+      font-size: 9pt;
+      color: var(--text-2);
+      margin-top: 1px;
+    }
+    .edu-date {
+      font-size: 8.4pt;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    /* ── Metrics bar (achievement highlight) ── */
+    .metrics {
+      display: flex;
+      gap: 14px;
+      margin-top: 5px;
+    }
+    .metric {
+      background: var(--accent-lt);
+      border-left: 3px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 0 4px 4px 0;
+    }
+    .metric .val {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .metric .lbl {
+      font-size: 7.6pt;
+      color: var(--text-3);
+    }
+
+    /* ── Print tweaks ── */
+    @media print {
+      body { background: #fff; }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        padding: 12mm 13mm 10mm;
+        width: 100%;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══════════════ HEADER ══════════════ -->
+  <header>
+    <div class="header-left">
+      <h1>Srikaran Kothuri</h1>
+      <div class="tagline">AI / ML Engineer &nbsp;·&nbsp; Healthcare AI &nbsp;·&nbsp; Real-Time Systems</div>
+    </div>
+    <div class="header-right">
+      <a href="mailto:srikarankothuri8096@gmail.com">srikarankothuri8096@gmail.com</a><br>
+      Leicester, United Kingdom<br>
+    </div>
+  </header>
+
+  <!-- ══════════════ SUMMARY ══════════════ -->
+  <section>
+    <div class="section-title">Professional Summary</div>
+    <p class="summary">
+      MSc Artificial Intelligence for Business Intelligence candidate (University of Leicester, 2026) with hands-on experience
+      building production-grade AI systems. Specialises in <strong>LLM integration, real-time voice pipelines, and conversational AI</strong>
+      — demonstrated through the end-to-end design of KarAI, an AI clinical patient simulator used for medical training. Skilled
+      in engineering low-latency systems that combine generative AI, speech processing, and live WebRTC video streaming.
+    </p>
+  </section>
+
+  <!-- ══════════════ SKILLS ══════════════ -->
+  <section>
+    <div class="section-title">Technical Skills</div>
+    <div class="skills-grid">
+      <div class="skill-category">
+        <strong>AI / ML</strong>
+        <span>GPT-4o-mini, Whisper, TTS-1, ROUGE evaluation, prompt engineering, LLM benchmarking</span>
+      </div>
+      <div class="skill-category">
+        <strong>Languages</strong>
+        <span>Python, JavaScript (ES2023), HTML5, CSS3</span>
+      </div>
+      <div class="skill-category">
+        <strong>APIs & Streaming</strong>
+        <span>OpenAI API, LiveAvatar API, LiveKit WebRTC, WebSocket, Web Speech API</span>
+      </div>
+      <div class="skill-category">
+        <strong>Data & Evaluation</strong>
+        <span>ROUGE scoring, latency benchmarking, F-score analysis, JSON data pipelines</span>
+      </div>
+      <div class="skill-category">
+        <strong>Tools & Platforms</strong>
+        <span>Git, python-pptx, OpenAI Python SDK, VS Code, Node.js, HTTP/REST</span>
+      </div>
+      <div class="skill-category">
+        <strong>Concepts</strong>
+        <span>Real-time audio streaming, sentence-level TTS, session management, WebRTC, prompt design</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ PROJECTS ══════════════ -->
+  <section>
+    <div class="section-title">Projects</div>
+
+    <!-- KarAI -->
+    <div class="entry">
+      <div class="entry-header">
+        <div>
+          <div class="entry-title">KarAI — AI Clinical Patient Simulation Platform</div>
+          <div class="entry-subtitle">Personal Project &nbsp;·&nbsp; Solo Developer</div>
+        </div>
+        <div class="entry-date">2025 – 2026</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><div class="val">&lt; 1s</div><div class="lbl">End-to-end response latency</div></div>
+        <div class="metric"><div class="val">ROUGE-L</div><div class="lbl">Clinical accuracy evaluated</div></div>
+        <div class="metric"><div class="val">3 APIs</div><div class="lbl">OpenAI + LiveAvatar + LiveKit</div></div>
+      </div>
+
+      <ul>
+        <li>Designed and built a <strong>real-time medical training simulator</strong> featuring a photorealistic streaming avatar (LiveAvatar + LiveKit WebRTC), enabling medical students to practise NHS A&amp;E consultations with a fully voiced AI patient persona.</li>
+        <li>Engineered a <strong>sentence-level TTS pipeline</strong> — GPT-4o-mini streaming tokens are detected at sentence boundaries in real time and piped instantly to OpenAI TTS-1, achieving <strong>sub-1-second perceived response latency</strong> end-to-end.</li>
+        <li>Implemented <strong>dual-mode speech recognition</strong> (Web Speech API with automatic OpenAI Whisper fallback) with intelligent error handling, ensuring 100% uptime across all network environments.</li>
+        <li>Built a <strong>WebSocket + REST keep-alive heartbeat system</strong> with auto-reconnect logic and graceful session recovery on unexpected disconnects, providing production-grade resilience.</li>
+        <li>Authored <strong>Python evaluation scripts</strong> to benchmark end-to-end latency (LLM + TTS stages) and measure clinical response accuracy using ROUGE-1, ROUGE-2, and ROUGE-L F1 scores against expert-curated reference responses.</li>
+        <li>Applied <strong>advanced prompt engineering</strong> techniques to maintain character consistency — the AI patient never breaks persona, uses only TTS-safe spoken English, and responds with clinically plausible information.</li>
+      </ul>
+
+      <div class="tags">
+        <span class="tag">JavaScript</span>
+        <span class="tag">Python</span>
+        <span class="tag">GPT-4o-mini</span>
+        <span class="tag">OpenAI Whisper</span>
+        <span class="tag">OpenAI TTS-1</span>
+        <span class="tag">LiveAvatar API</span>
+        <span class="tag">LiveKit WebRTC</span>
+        <span class="tag">WebSocket</span>
+        <span class="tag">ROUGE Evaluation</span>
+        <span class="tag">Prompt Engineering</span>
+        <span class="tag">HTML / CSS</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════ EDUCATION ══════════════ -->
+  <section>
+    <div class="section-title">Education</div>
+
+    <div class="entry">
+      <div class="edu-row">
+        <div class="edu-school">University of Leicester</div>
+        <div class="edu-date">2025 – 2026</div>
+      </div>
+      <div class="edu-degree">MSc Artificial Intelligence for Business Intelligence</div>
+      <ul style="margin-top:5px;">
+        <li>Focus areas: Machine learning, natural language processing, AI system design, business data analytics</li>
+        <li>Applied AI skills to real-world healthcare simulation via KarAI capstone project</li>
+      </ul>
+    </div>
+
+  </section>
+
+  <!-- ══════════════ ADDITIONAL ══════════════ -->
+  <section>
+    <div class="section-title">Additional</div>
+    <div style="font-size:9pt; color: var(--text-2); line-height: 1.7;">
+      <strong>Languages:</strong> English (Fluent) &nbsp;·&nbsp;
+      <strong>Interests:</strong> Healthcare AI, Conversational Agents, Real-Time Systems, Clinical NLP, Digital Health &nbsp;·&nbsp;
+      <strong>Open to:</strong> AI/ML Engineer, Applied AI Developer, Healthcare AI roles (UK &amp; Remote)
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

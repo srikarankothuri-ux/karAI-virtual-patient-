@@ -1,0 +1,33 @@
+# ── API Keys (NEVER commit these) ──────────────────────────
+api_keys.js
+api_keys.py
+test_key.js
+
+# ── Python cache ────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ── Large binary / generated files ──────────────────────────
+*.zip
+*.pptx
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.mp3
+*.webm
+
+# ── Benchmark & evaluation output logs ──────────────────────
+fscore_output.txt
+ping*.json
+
+# ── OS generated files ──────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

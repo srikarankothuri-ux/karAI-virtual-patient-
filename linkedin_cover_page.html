@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Srikaran Kothuri – LinkedIn Cover Banner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #020617;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ─── Standard LinkedIn Banner Frame ──────────────── */
+        .banner-container {
+            width: 1584px;
+            height: 396px;
+            background: radial-gradient(circle at 80% 20%, #1e1b4b 0%, #0f172a 40%, #020617 100%);
+            border: 1px solid #1e293b;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Ambient glowing background blobs */
+        .glow-1 {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0) 70%);
+            top: -200px;
+            right: 100px;
+            filter: blur(40px);
+            pointer-events: none;
+        }
+
+        .glow-2 {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, rgba(6, 182, 212, 0) 70%);
+            bottom: -150px;
+            left: 250px;
+            filter: blur(30px);
+            pointer-events: none;
+        }
+
+        /* High-tech grid background overlay */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+
+        /* ─── Left Section: Content & Identity ─────────────── */
+        /* Shifted slightly to the right to account for LinkedIn's circular profile pic on the left */
+        .identity-box {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-width: 650px;
+            margin-left: 200px; /* Offset safely away from the circular profile avatar overlay */
+        }
+
+        .badge {
+            align-self: flex-start;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            color: #818cf8;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+        }
+
+        .name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .headline {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #94a3b8;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .headline span.highlight {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        .divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(to right, #6366f1, #06b6d4);
+            border-radius: 99px;
+            margin: 0.2rem 0;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-top: 0.4rem;
+        }
+
+        .contact-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        .contact-pill svg {
+            width: 14px;
+            height: 14px;
+            color: #6366f1;
+        }
+
+        /* ─── Right Section: Interactive AI & BI Mockup ────── */
+        .visual-display {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transform: scale(0.95);
+            transform-origin: right center;
+        }
+
+        /* Glassmorphic Widget Container */
+        .widget {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 1.25rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .widget-bi {
+            width: 290px;
+        }
+
+        .widget-ai {
+            width: 250px;
+            background: linear-gradient(135deg, rgba(30, 27, 75, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+            padding-bottom: 0.5rem;
+        }
+
+        .widget-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+        }
+
+        .widget-ai .widget-title {
+            color: #a5b4fc;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        /* Mini Bar Chart Graphic */
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 70px;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            flex: 1;
+        }
+
+        .bar {
+            width: 14px;
+            background: linear-gradient(to top, #3b82f6, #06b6d4);
+            border-radius: 3px 3px 0 0;
+            transition: height 0.6s ease;
+        }
+
+        .bar-col:nth-child(2) .bar { background: linear-gradient(to top, #6366f1, #818cf8); }
+        .bar-col:nth-child(3) .bar { background: linear-gradient(to top, #0ea5e9, #22d3ee); }
+        .bar-col:nth-child(4) .bar { background: linear-gradient(to top, #6366f1, #06b6d4); }
+        .bar-col:nth-child(5) .bar { background: linear-gradient(to top, #10b981, #34d399); }
+
+        .bar-label {
+            font-size: 0.55rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Holographic Neural Nodes */
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            padding: 0.2rem;
+            position: relative;
+        }
+
+        .node-cell {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 8px;
+            padding: 0.5rem;
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .node-active {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.6);
+            color: #e0e7ff;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.15);
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            padding: 0.1rem 0;
+        }
+
+        .metric-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .metric-value.purple {
+            color: #a5b4fc;
+        }
+
+        /* ─── Mock Profile Overlapping Guide ───────────────── */
+        /* Helps you visualize the exact placement of your profile picture */
+        .profile-overlap-guide {
+            position: absolute;
+            left: 4.5rem;
+            bottom: -80px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.7);
+            border: 4px solid #020617;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="banner-container" id="banner">
+        <!-- Background Assets -->
+        <div class="glow-1"></div>
+        <div class="glow-2"></div>
+        <div class="grid-overlay"></div>
+
+        <!-- Guide Circle (Will help user align, hidden when they screenshot) -->
+        <div class="profile-overlap-guide">
+            Profile Pic
+        </div>
+
+        <!-- Left Column: Identity & Specialty -->
+        <div class="identity-box">
+            <div class="badge">AI &amp; Analytics Portfolio</div>
+            <h1 class="name">Srikaran Kothuri</h1>
+            <div class="divider"></div>
+            <p class="headline">Specialize in <span class="highlight">Artificial Intelligence</span> for Business Intelligence &amp; Decision Systems</p>
+            
+            <div class="contact-info">
+                <!-- Email Pill -->
+                <div class="contact-pill">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25H4.5a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5H4.5a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.92V6.75" />
+                    </svg>
+                    <span>srikarankothuri@gmail.com</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Visual Widgets (BI & AI charts) -->
+        <div class="visual-display">
+            <!-- Business Intelligence Metric Dashboard Widget -->
+            <div class="widget widget-bi">
+                <div class="widget-header">
+                    <span class="widget-title">BI Analytics Engine</span>
+                    <div class="status-dot"></div>
+                </div>
+                
+                <div class="chart-bars">
+                    <div class="bar-col"><div class="bar" style="height: 38px;"></div><span class="bar-label">Q1</span></div>
+                    <div class="bar-col"><div class="bar" style="height: 52px;"></div><span class="bar-label">Q2</span></div>
+                    <div class="bar-col"><div class="bar" style="height: 40px;"></div><span class="bar-label">Q3</span></div>
+                    <div class="bar-col"><div class="bar" style="height: 58px;"></div><span class="bar-label">Q4</span></div>
+                    <div class="bar-col"><div class="bar" style="height: 64px;"></div><span class="bar-label">PROJ</span></div>
+                </div>
+
+                <div class="metric-row">
+                    <span style="font-size: 0.65rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Decision Accuracy</span>
+                    <span class="metric-value">98.4%</span>
+                </div>
+            </div>
+
+            <!-- Intelligent Agent Widget -->
+            <div class="widget widget-ai">
+                <div class="widget-header">
+                    <span class="widget-title">AI Cognitive Network</span>
+                    <div style="width: 6px; height: 6px; background: #6366f1; border-radius: 50%; box-shadow: 0 0 8px #6366f1;"></div>
+                </div>
+
+                <div class="nodes-grid">
+                    <div class="node-cell node-active">LLM</div>
+                    <div class="node-cell">RNN</div>
+                    <div class="node-cell node-active">BI</div>
+                    <div class="node-cell">RAG</div>
+                    <div class="node-cell node-active">AGENT</div>
+                    <div class="node-cell">NLP</div>
+                </div>
+
+                <div class="metric-row">
+                    <span style="font-size: 0.65rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Latent Speed</span>
+                    <span class="metric-value purple">~2.7s</span>
+                </div>
+            </div>
+        </div>
+
+    <script>
+        // Clicking the profile overlap guide hides it so you can capture a clean screenshot!
+        document.querySelector('.profile-overlap-guide').addEventListener('click', function() {
+            this.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
