@@ -58,7 +58,7 @@ LiveAvatar WebSocket → lip-synced avatar video (LiveKit WebRTC)
 - [OpenAI API key](https://platform.openai.com/api-keys)
 - [LiveAvatar API key](https://liveavatar.com/dashboard)
 
-### Setup
+### Setup (Local Development)
 
 1. **Clone the repository**
    ```bash
@@ -66,23 +66,30 @@ LiveAvatar WebSocket → lip-synced avatar video (LiveKit WebRTC)
    cd karai-patient
    ```
 
-2. **Configure API keys**
+2. **Configure environment variables**
    ```bash
-   cp api_keys.example.js api_keys.js
+   cp .env.example .env
    ```
-   Open `api_keys.js` and fill in your keys:
-   ```js
-   const OPENAI_API_KEY = "sk-proj-...";
-   const LIVEAVATAR_API_KEY = "your-liveavatar-key";
+   Open `.env` and fill in your keys:
+   ```env
+   OPENAI_API_KEY=sk-proj-...
+   LIVEAVATAR_API_KEY=your-liveavatar-key
    ```
 
-3. **Run a local server**
+3. **Run the local dev server** (requires Node.js 20+)
    ```bash
-   python -m http.server 8080
+   npm run dev
    ```
-   Then open [http://localhost:8080](http://localhost:8080) in Chrome.
+   Then open [http://localhost:5000](http://localhost:5000) in Chrome.
 
 4. **Click "Connect"** in the top navigation bar to start the avatar session.
+
+### Deploy to Vercel
+
+1. Push the repository to GitHub (make sure `public/` including `karai_logo.png` and `uk_male_patient.png`, `api/`, `package.json`, and `vercel.json` are committed at the repo root).
+2. Import the repository in [Vercel](https://vercel.com/new) (leave Framework Preset as **Other** and Root Directory blank).
+3. Add `OPENAI_API_KEY` and `LIVEAVATAR_API_KEY` in **Project Settings → Environment Variables**.
+4. Deploy — Vercel serves `public/` as static assets and `/api/*` serverless proxy routes automatically over HTTPS.
 
 ---
 
@@ -90,11 +97,22 @@ LiveAvatar WebSocket → lip-synced avatar video (LiveKit WebRTC)
 
 ```
 karai-patient/
-├── index.html              # Main app UI
-├── index.css               # Premium dark-theme design system
-├── app.js                  # Core application logic (WebRTC, WebSocket, TTS pipeline)
-├── api_keys.example.js     # API key template (copy → api_keys.js)
-├── serve.py                # Simple Python dev server
+├── public/                 # Static frontend served by Vercel
+│   ├── index.html          # Main app UI
+│   ├── index.css           # Premium dark-theme design system
+│   ├── app.js              # Core application logic (WebRTC, WebSocket, TTS pipeline)
+│   ├── karai_logo.png      # Brand logo
+│   └── uk_male_patient.png # Placeholder avatar image
+├── api/                    # Vercel serverless proxy functions
+│   ├── _lib/proxy.js       # Shared upstream proxy helper
+│   ├── chat.js             # OpenAI GPT-4o-mini streaming proxy
+│   ├── tts.js              # OpenAI TTS-1 PCM audio proxy
+│   ├── transcribe.js       # OpenAI Whisper transcription proxy
+│   └── avatar-token.js     # LiveAvatar session token proxy
+├── vercel.json             # Explicit Vercel outputDirectory ("public")
+├── dev_server.mjs          # Local Node dev server (static + /api/*)
+├── .env.example            # Environment variable template
+├── serve.py                # Legacy Python static server
 │
 ├── benchmark_latency.py    # Measures LLM + TTS end-to-end latency
 ├── evaluate_fscore.py      # ROUGE-1/2/L evaluation of patient response accuracy

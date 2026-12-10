@@ -1,7 +1,10 @@
-# ── API Keys (NEVER commit these) ──────────────────────────
+# ── API Keys & Env (NEVER commit these) ───────────────────
 api_keys.js
 api_keys.py
 test_key.js
+.env
+.env*.local
+.vercel
 
 # ── Python cache ────────────────────────────────────────────
 __pycache__/
@@ -12,6 +15,8 @@ __pycache__/
 *.zip
 *.pptx
 *.png
+!public/karai_logo.png
+!public/uk_male_patient.png
 *.jpg
 *.jpeg
 *.webp

@@ -1,0 +1,11 @@
+{
+  "name": "karai-patient",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev_server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

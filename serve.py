@@ -9,7 +9,7 @@ import webbrowser
 import os
 
 PORT = 5000
-DIRECTORY = os.path.dirname(os.path.abspath(__file__))
+DIRECTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 
 os.chdir(DIRECTORY)
 

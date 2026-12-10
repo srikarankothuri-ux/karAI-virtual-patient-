@@ -1,6 +1,5 @@
 // Configuration setup
-// API keys are now loaded securely from api_keys.js
-// so they do not get pushed to GitHub.
+// Secret API keys are kept server-side via /api/* Vercel serverless proxy routes.
 
 // LiveAvatar State
 let avatar = null;
@@ -196,11 +195,8 @@ async function startWhisperRecording() {
             formData.append('language', 'en');
 
             try {
-                const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+                const response = await fetch('/api/transcribe', {
                     method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${OPENAI_API_KEY}`
-                    },
                     body: formData
                 });
 
@@ -362,10 +358,9 @@ class AudioPlayerQueue {
 
     async enqueue(text) {
         try {
-            const ttsResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+            const ttsResponse = await fetch('/api/tts', {
                 method: 'POST',
                 headers: {
-                    'Authorization': `Bearer ${OPENAI_API_KEY}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -471,11 +466,10 @@ async function handleDoctorInput(text) {
     updateStatus('Generating response...', 'processing');
 
     try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        const response = await fetch('/api/chat', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${OPENAI_API_KEY}`
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify({
                 model: 'gpt-4o-mini',
@@ -613,12 +607,11 @@ async function startAvatarSession() {
 
         updateStatus("Initializing Avatar API...", "processing");
 
-        // Step 1: Get a session token from LiveAvatar
-        const tokenResponse = await fetch('https://api.liveavatar.com/v1/sessions/token', {
+        // Step 1: Get a session token from LiveAvatar via server-side proxy
+        const tokenResponse = await fetch('/api/avatar-token', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'X-Api-Key': LIVEAVATAR_API_KEY
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify({
                 mode: "LITE",
