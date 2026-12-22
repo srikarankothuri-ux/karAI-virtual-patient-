@@ -1,14 +1,18 @@
 .git
+.github
 .env
 .env*.local
 .vercel
+AI Patient
+legacy
+evals/reports
+tests
 __pycache__
 *.py
 *.pyc
 *.pptx
 *.zip
 api_keys.js
-api_keys.example.js
 avatars.json
 v2_avatars.json
 test_data.json
@@ -16,10 +20,8 @@ test_ws.js
 test_key.js
 fscore_output.txt
 ping*.json
-dev_server.mjs
 data_flowchart.html
 presentation_flowcharts.html
 linkedin_*.html
 linkedin_*.png
 resume_srikaran.html
-male_patient_avatar.png

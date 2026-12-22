@@ -1,11 +1,37 @@
 {
-  "name": "karai-patient",
+  "name": "karai-clinical-agent-platform",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
+  "description": "KarAI: a real-time, voice-first clinical simulation agent platform (React + TypeScript, tool-using LLM agent, RAG, guardrails, ADLC evals).",
   "scripts": {
-    "dev": "node dev_server.mjs"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.app.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "eval": "tsx evals/run.ts",
+    "eval:offline": "tsx evals/run.ts --offline",
+    "ci": "npm run typecheck && npm run test && npm run eval:offline && npm run build"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.3.0"
+  },
+  "dependencies": {
+    "livekit-client": "^2.5.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
   }
 }

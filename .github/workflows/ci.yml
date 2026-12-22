@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck · Unit tests · Retrieval eval · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval:offline
+      - run: npm run build
+
+  agent-evals:
+    name: Live agent evals (ADLC gate)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run multi-turn agent evals
+        if: env.OPENAI_API_KEY != ''
+        run: npm run eval -- --concurrency=4
+      - name: Skip notice
+        if: env.OPENAI_API_KEY == ''
+        run: echo "OPENAI_API_KEY secret not configured – live agent evals skipped." >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload eval report
+        if: always() && env.OPENAI_API_KEY != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-report
+          path: evals/reports/

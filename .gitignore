@@ -1,10 +1,21 @@
-# ── API Keys & Env (NEVER commit these) ───────────────────
+# ── Secrets (NEVER commit these) ─────────────────────────────
 api_keys.js
 api_keys.py
 test_key.js
 .env
 .env*.local
 .vercel
+
+# ── Accidental nested copy of the project (contains keys) ────
+/AI Patient/
+
+# ── Node / build output ─────────────────────────────────────
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+evals/reports/*
+!evals/reports/.gitkeep
 
 # ── Python cache ────────────────────────────────────────────
 __pycache__/
@@ -17,6 +28,7 @@ __pycache__/
 *.png
 !public/karai_logo.png
 !public/uk_male_patient.png
+!public/male_patient_avatar.png
 *.jpg
 *.jpeg
 *.webp
