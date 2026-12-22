@@ -117,7 +117,17 @@ export function useAvatarSession() {
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
           body: JSON.stringify({ session_token: sessionToken }),
         });
-        if (!startResponse.ok) throw new Error(`Avatar session failed to start (${startResponse.status}).`);
+        if (!startResponse.ok) {
+          let reason = `status ${startResponse.status}`;
+          try {
+            const body = (await startResponse.json()) as { message?: string };
+            if (body.message) reason = body.message;
+          } catch {
+            /* non-JSON */
+          }
+          if (/credit/i.test(reason)) throw new Error('Video avatar unavailable: your LiveAvatar account has insufficient credits. Continuing in audio-only mode.');
+          throw new Error(`Video avatar could not start (${reason}). Continuing in audio-only mode.`);
+        }
         const started = (await startResponse.json()) as {
           data: { session_id: string; livekit_url: string; livekit_client_token: string; ws_url?: string };
         };
