@@ -13,7 +13,7 @@ import { loadLocalEnv } from '../server/devEnv.js';
 loadLocalEnv();
 const API = 'https://api.heygen.com';
 const key = process.env.HEYGEN_API_KEY?.trim();
-const avatarId = process.argv[2] ?? process.env.HEYGEN_AVATAR_ID ?? '8a62a2b10e67436c973a4781ce7e0c7c'; // "banty"
+const avatarId = process.argv[2] ?? process.env.HEYGEN_AVATAR_ID ?? 'c49f7d41f3d4a75297d4beb04ed5e6c8'; // "Edward Clarke"
 const outDir = path.join(process.cwd(), 'public', 'avatar');
 
 const TALKING_SCRIPT =
@@ -69,10 +69,13 @@ async function uploadSilence(seconds: number): Promise<string> {
   return assetId;
 }
 
+const FALLBACK_MALE_VOICE_ID = '9252544abbc04ed48ecb2e7394cdf5f3'; // Braith - Evocative & Natural
+
 async function resolveAvatar(): Promise<{ voiceId: string; name: string }> {
-  const look = await heygen<{ data: { id: string; name: string; default_voice_id: string; avatar_type: string } }>('GET', `/v3/avatars/looks/${avatarId}`);
-  console.log(`Avatar: "${look.data.name}" (${look.data.avatar_type}), default voice ${look.data.default_voice_id}.`);
-  return { voiceId: look.data.default_voice_id, name: look.data.name };
+  const look = await heygen<{ data: { id: string; name: string; default_voice_id?: string | null; avatar_type: string } }>('GET', `/v3/avatars/looks/${avatarId}`);
+  const voiceId = look.data.default_voice_id || FALLBACK_MALE_VOICE_ID;
+  console.log(`Avatar: "${look.data.name}" (${look.data.avatar_type}), voice ${voiceId}.`);
+  return { voiceId, name: look.data.name };
 }
 
 async function createVideo(audio: { script: string; voice_id: string } | { audio_asset_id: string }, title: string): Promise<string> {

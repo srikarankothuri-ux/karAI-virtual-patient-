@@ -16,7 +16,7 @@ export const appendicitis: ScenarioDefinition = {
     'Screen for red flags and surgical fasting status',
     'Identify drug allergies before prescribing antibiotics',
   ],
-  avatar: { image: '/uk_male_patient.png', ttsVoice: 'fable' },
+  avatar: { image: '/edward_clarke_avatar.png', ttsVoice: 'fable' },
   persona: {
     openingLine: "Hello, doctor. Thanks for seeing me. It's this pain in my tummy, it's really getting to me.",
     presentingStory:
