@@ -112,7 +112,15 @@ export function ConsultationView({ scenario, avatarAvailable, onExit, onAccessDe
       </header>
 
       <main className="consult-grid">
-        <AvatarStage scenario={scenario} videoRef={avatar.videoRef} avatarStatus={avatar.status} speaking={speaking} thinking={thinking} painScore={consultation.state?.painScore} />
+        <AvatarStage
+          scenario={scenario}
+          videoRef={avatar.videoRef}
+          avatarStatus={avatar.status}
+          speaking={speaking}
+          thinking={thinking}
+          painScore={consultation.state?.painScore}
+          getAudioLevel={speech.getAudioLevel}
+        />
         <section className="chat-column">
           <ChatTimeline items={consultation.timeline} thinking={thinking && !consultation.timeline.some((i) => i.kind === 'patient' && i.streaming)} patientName={scenario.patient.name} />
           <Composer

@@ -65,8 +65,9 @@ export function useSpeechOutput({ scenarioId, speakViaAvatar, interruptAvatar, o
   }, []);
 
   const unlock = useCallback(() => player().unlock(), [player]);
+  const getAudioLevel = useCallback(() => playerRef.current?.getLevel() ?? 0, []);
 
   useEffect(() => () => playerRef.current?.dispose(), []);
 
-  return { enqueue, stop, unlock, localPlaying };
+  return { enqueue, stop, unlock, localPlaying, getAudioLevel };
 }
