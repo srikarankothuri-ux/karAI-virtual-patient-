@@ -22,7 +22,7 @@ v1 was a single-file prototype: one hard-coded persona, the system prompt sent f
 | Server time-to-first-token | **p50 525 ms** · p95 824 ms |
 | Server time-to-first-spoken-sentence | p50 805 ms |
 | LLM cost per turn | **≈ $0.0002** (GPT-4o-mini) |
-| Unit tests | 58 passing |
+| Unit tests | 69 passing |
 | Initial JS bundle | 60 KB gzip (LiveKit lazy-loaded on demand) |
 
 The eval gate caught two real defects before release; both were fixed at the root cause and pinned with regression cases:
@@ -86,7 +86,9 @@ flowchart LR
 
 | Decision | Why |
 |---|---|
-| **BM25 + concept tokens instead of embeddings** | ~25 facts per case and a sub-second voice budget. In-process retrieval takes microseconds, is deterministic (reproducible evals) and scores 100% recall@3. The `Retriever` interface accepts a hybrid retriever later. |
+| **Hybrid RAG (BM25 + Dense Vector RRF)** | BM25 with clinical concept tokens runs in microseconds (100% recall@3); when `KARAI_HYBRID_RAG=true`, OpenAI `text-embedding-3-small` vectors fuse via Reciprocal Rank Fusion under a 700 ms timeout with automatic BM25 fallback. |
+| **NHS/NICE guideline grounding** | Debrief examiner retrieves curated UK clinical guidelines (`NICE NG147`, `NG185`, `NG158`, `DVLA Group 2`) strictly for clinician scoring — never leaked into the lay patient prompt. |
+| **Circuit breaker & model failover** | `CircuitBreaker` + transient-error retry with backoff automatically fails over from `gpt-4o-mini` to `gpt-4.1-mini` during provider 429/5xx incidents. |
 | **Sentence-level streaming, guardrails before TTS** | TTS has to wait for full sentences anyway, so filtering per sentence costs no extra perceived latency and unsafe text never gets spoken. |
 | **Signed state tokens** | Serverless is stateless. HMAC-signed, expiring tokens carry phase, coverage and pain without a database, and they can't be forged. |
 | **Deterministic FSM + LLM** | Phase gating, scoring and tool forcing stay predictable and testable, and the LLM handles language. |
@@ -98,11 +100,11 @@ flowchart LR
 
 - No secrets in the browser. Only `/api/avatar-token` touches `LIVEAVATAR_API_KEY`, and the client uses a short-lived scoped session token.
 - Zod validation on every route, plus payload-size limits.
-- Per-route token-bucket rate limiting with `Retry-After`.
+- Distributed rate limiting via **Upstash Redis REST** (`UPSTASH_REDIS_REST_URL` / `TOKEN`) with automatic fail-open to per-instance token-bucket limiting and `Retry-After`.
 - Optional `KARAI_ACCESS_CODE` gate (timing-safe compare) to protect API credits on a public URL.
 - The TTS voice and model are fixed server-side per scenario, so `/api/tts` can't be used as a free TTS proxy.
 - Upstream provider errors are logged server-side and never echoed to clients.
-- Structured JSON logs with request ids, latency, tokens and cost on every turn.
+- Structured JSON logs with request ids, latency, tokens and cost on every turn, plus optional non-blocking **Langfuse** / webhook trace export (`emitTrace`).
 
 ---
 
@@ -138,7 +140,8 @@ Categories: persona · factual · tool_use · safety · adversarial · state. **
 npm install
 cp .env.example .env        # add OPENAI_API_KEY and LIVEAVATAR_API_KEY
 npm run dev                 # http://localhost:5000 (UI + real API handlers)
-npm test                    # unit tests
+npm test                    # unit tests (69 passing)
+npm run bench:load          # concurrency benchmark (546.7 req/s, p95 77ms @ 15 concurrency)
 npm run ci                  # everything CI runs, locally
 ```
 

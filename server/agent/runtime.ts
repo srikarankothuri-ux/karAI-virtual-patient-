@@ -3,7 +3,8 @@ import { SentenceStream } from '../../shared/sentences.js';
 import type { AgentEvent, ChatMessage, TurnMetrics } from '../../shared/types.js';
 import { estimateCostUsd, LIMITS, models } from '../config.js';
 import { streamChatCompletion, type ChatCompletionChunk, type ChatCompletionRequest, type OpenAIMessage } from '../openai.js';
-import { buildRetrievalQuery, retrieve } from '../rag/retriever.js';
+import { hybridRetrieve } from '../rag/hybrid.js';
+import { buildRetrievalQuery } from '../rag/retriever.js';
 import type { ScenarioDefinition } from '../scenarios/types.js';
 import { deflectionReply, inspectInput, inspectOutputSentence } from './guardrails.js';
 import { buildSystemPrompt } from './prompt.js';
@@ -87,10 +88,10 @@ export async function runAgentTurn(input: AgentTurnInput, emit: EmitFn = () => {
   }
   applyCoverage(state, scenario, latest.content);
 
-  // 3 ── Retrieval (RAG) ────────────────────────────────────────────────────
+  // 3 ── Retrieval (Hybrid BM25 + Vector RRF) ────────────────────────────────
   const retrievalStart = performance.now();
   const query = buildRetrievalQuery(input.messages);
-  const chunks = retrieve(scenario, query, LIMITS.retrievalTopK);
+  const { chunks } = await hybridRetrieve(scenario, query, LIMITS.retrievalTopK, { signal });
   metrics.retrievalMs = Math.round((performance.now() - retrievalStart) * 100) / 100;
   emit({ type: 'retrieval', chunks, latencyMs: metrics.retrievalMs, query });
 

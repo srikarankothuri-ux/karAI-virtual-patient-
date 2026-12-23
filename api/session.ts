@@ -6,11 +6,11 @@ import { RATE_LIMITS } from '../server/config.js';
 import { createHandler, json, readJson } from '../server/http.js';
 import { requireScenario, toSummary } from '../server/scenarios/index.js';
 import { SessionRequestSchema } from '../server/schemas.js';
-import { enforceRateLimit } from '../server/security.js';
+import { enforceDistributedRateLimit } from '../server/rateLimit.js';
 
 /** POST /api/session – starts a consultation and returns a signed session token. */
 export const POST = createHandler('session', async (req, ctx) => {
-  enforceRateLimit(`session:${ctx.ip}`, RATE_LIMITS.session);
+  await enforceDistributedRateLimit(`session:${ctx.ip}`, RATE_LIMITS.session);
   const { scenarioId } = await readJson(req, SessionRequestSchema, 4096);
   const scenario = requireScenario(scenarioId);
   const state = createInitialState(scenario, randomUUID());

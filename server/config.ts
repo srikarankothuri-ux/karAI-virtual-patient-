@@ -37,9 +37,13 @@ export const models = {
   get chat(): string {
     return process.env.KARAI_CHAT_MODEL || 'gpt-4o-mini';
   },
+  get fallbackChat(): string {
+    return process.env.KARAI_FALLBACK_CHAT_MODEL || 'gpt-4.1-mini';
+  },
   get judge(): string {
     return process.env.KARAI_JUDGE_MODEL || 'gpt-4o-mini';
   },
+  embedding: 'text-embedding-3-small',
   tts: 'tts-1',
   stt: 'whisper-1',
 };

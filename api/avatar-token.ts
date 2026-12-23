@@ -4,7 +4,7 @@ import { HttpError } from '../server/errors.js';
 import { createHandler, json, readJson } from '../server/http.js';
 import { liveAvatarConfig, requireScenario } from '../server/scenarios/index.js';
 import { AvatarTokenRequestSchema } from '../server/schemas.js';
-import { enforceRateLimit } from '../server/security.js';
+import { enforceDistributedRateLimit } from '../server/rateLimit.js';
 
 /**
  * POST /api/avatar-token – mints a short-lived LiveAvatar session token.
@@ -12,7 +12,7 @@ import { enforceRateLimit } from '../server/security.js';
  * scoped session token for start / keep-alive / stop.
  */
 export const POST = createHandler('avatar-token', async (req, ctx) => {
-  enforceRateLimit(`avatar:${ctx.ip}`, RATE_LIMITS.avatar);
+  await enforceDistributedRateLimit(`avatar:${ctx.ip}`, RATE_LIMITS.avatar);
   const apiKey = requireEnv('LIVEAVATAR_API_KEY');
   const { scenarioId } = await readJson(req, AvatarTokenRequestSchema, 4096);
   const scenario = requireScenario(scenarioId);

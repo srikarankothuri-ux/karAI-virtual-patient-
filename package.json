@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "eval": "tsx evals/run.ts",
     "eval:offline": "tsx evals/run.ts --offline",
+    "bench:load": "tsx scripts/load-test.ts",
     "ci": "npm run typecheck && npm run test && npm run eval:offline && npm run build"
   },
   "engines": {

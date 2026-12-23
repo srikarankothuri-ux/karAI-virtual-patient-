@@ -4,14 +4,14 @@ import { createHandler, readJson } from '../server/http.js';
 import { openaiRequest } from '../server/openai.js';
 import { requireScenario } from '../server/scenarios/index.js';
 import { TtsRequestSchema } from '../server/schemas.js';
-import { enforceRateLimit } from '../server/security.js';
+import { enforceDistributedRateLimit } from '../server/rateLimit.js';
 
 /**
  * POST /api/tts – sentence-level speech synthesis. Voice and model are chosen
  * server-side from the scenario so the endpoint cannot be used as a generic TTS proxy.
  */
 export const POST = createHandler('tts', async (req, ctx) => {
-  enforceRateLimit(`tts:${ctx.ip}`, RATE_LIMITS.tts);
+  await enforceDistributedRateLimit(`tts:${ctx.ip}`, RATE_LIMITS.tts);
   const { scenarioId, text } = await readJson(req, TtsRequestSchema, 8 * 1024);
   const scenario = requireScenario(scenarioId);
   const safe = inspectOutputSentence(text, scenario).text ?? scenario.persona.fallbackLine;

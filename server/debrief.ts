@@ -3,6 +3,7 @@ import { toStateView, type SessionState } from './agent/state.js';
 import { models } from './config.js';
 import type { Logger } from './logger.js';
 import { createChatCompletion } from './openai.js';
+import { retrieveGuidelines } from './rag/guidelines.js';
 import type { ScenarioDefinition } from './scenarios/types.js';
 
 const DOMAIN_LABELS: Record<DebriefDomainId, string> = {
@@ -121,6 +122,7 @@ export async function generateDebrief(args: {
               role: 'user',
               content: JSON.stringify({
                 case: { title: scenario.title, patient: scenario.patient, diagnosis: scenario.diagnosis.primary, keyFindings: scenario.diagnosis.keyFindings, expectedManagement: scenario.diagnosis.managementSummary },
+                clinicalGuidelines: retrieveGuidelines(scenario.id, `${diagnosis} ${plan}`, 3).map((g) => ({ source: g.section, guidance: g.text })),
                 rubricEvidence: {
                   historyCovered: view.history.items.filter((i) => i.covered).map((i) => i.label),
                   historyMissed: view.history.items.filter((i) => !i.covered).map((i) => i.label),

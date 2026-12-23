@@ -147,7 +147,13 @@ export interface HealthResponse {
   version: string;
   accessCodeRequired: boolean;
   configured: { openai: boolean; liveAvatar: boolean; sessionSecret: boolean };
-  models: { chat: string; judge: string };
+  models: { chat: string; fallbackChat: string; judge: string; embedding: string };
+  infrastructure: {
+    rateLimiter: 'upstash-redis' | 'in-memory';
+    circuitBreaker: 'closed' | 'open' | 'half_open';
+    hybridRag: boolean;
+    telemetry: { langfuse: boolean; webhook: boolean };
+  };
 }
 
 export interface SessionResponse {

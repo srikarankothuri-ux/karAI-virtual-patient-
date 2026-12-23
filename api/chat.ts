@@ -8,14 +8,15 @@ import { HttpError, isAbortError } from '../server/errors.js';
 import { createHandler, readJson } from '../server/http.js';
 import { requireScenario } from '../server/scenarios/index.js';
 import { ChatRequestSchema } from '../server/schemas.js';
-import { enforceRateLimit } from '../server/security.js';
+import { enforceDistributedRateLimit } from '../server/rateLimit.js';
+import { emitTrace } from '../server/telemetry.js';
 
 /**
  * POST /api/chat – one doctor turn, streamed back as Server-Sent Events.
  * Event types are defined by `AgentEvent` in shared/types.ts.
  */
 export const POST = createHandler('chat', async (req, ctx) => {
-  enforceRateLimit(`chat:${ctx.ip}`, RATE_LIMITS.chat);
+  await enforceDistributedRateLimit(`chat:${ctx.ip}`, RATE_LIMITS.chat);
   const body = await readJson(req, ChatRequestSchema);
   const scenario = requireScenario(body.scenarioId);
   if (body.messages.at(-1)?.role !== 'user') {
@@ -27,7 +28,11 @@ export const POST = createHandler('chat', async (req, ctx) => {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let open = true;
+      const toolsUsed: string[] = [];
+      const guardrailsTriggered: string[] = [];
       const emit = (event: AgentEvent) => {
+        if (event.type === 'tool_call') toolsUsed.push(event.trace.name);
+        if (event.type === 'guardrail') guardrailsTriggered.push(`${event.event.stage}:${event.event.rule}`);
         if (!open) return;
         try {
           controller.enqueue(encoder.encode(encodeSseEvent(event)));
@@ -53,6 +58,21 @@ export const POST = createHandler('chat', async (req, ctx) => {
           completionTokens: result.metrics.completionTokens,
           costUsd: result.metrics.costUsd,
         });
+        emitTrace(
+          {
+            requestId: ctx.requestId,
+            type: 'chat',
+            scenarioId: scenario.id,
+            timestamp: new Date().toISOString(),
+            durationMs: result.metrics.serverTotalMs,
+            phase: result.state.phase,
+            turn: result.state.turn,
+            metrics: result.metrics,
+            tools: toolsUsed,
+            guardrails: guardrailsTriggered,
+          },
+          ctx.log,
+        );
       } catch (error) {
         if (req.signal.aborted || isAbortError(error)) {
           ctx.log.info('agent.turn_aborted');
