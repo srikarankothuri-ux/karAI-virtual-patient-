@@ -5,7 +5,7 @@ import { appendicitis } from './appendicitis.js';
 import { pulmonaryEmbolism } from './pulmonaryEmbolism.js';
 import type { ScenarioDefinition } from './types.js';
 
-export const DEFAULT_LIVEAVATAR_ID = 'dd73ea75-1218-4ef3-92ce-606d5f7fbc0a';
+export const DEFAULT_LIVEAVATAR_ID = '16fa777a-6976-463e-b577-bbfc95c6bfe0';
 export const DEFAULT_LIVEAVATAR_VOICE_ID = '9c8b542a-bf5c-4f4c-9011-75c79a274387';
 
 const REGISTRY: ReadonlyMap<string, ScenarioDefinition> = new Map(
