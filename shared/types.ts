@@ -27,6 +27,8 @@ export interface ScenarioSummary {
   presentingComplaint: string;
   learningObjectives: string[];
   image: string;
+  /** Optional pre-rendered (e.g. HeyGen) idle + talking clips for the zero-cost video avatar. */
+  loopVideo?: { idle: string; talking: string };
 }
 
 export type ChatRole = 'user' | 'assistant';

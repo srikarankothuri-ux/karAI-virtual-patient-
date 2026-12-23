@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { ScenarioSummary } from '../../shared/types';
 import type { AvatarStatus } from '../hooks/useAvatarSession';
 import { Icon } from './Icon';
@@ -20,16 +20,82 @@ const STATUS_COPY: Record<AvatarStatus, string> = {
   error: 'Audio-only mode (video unavailable)',
 };
 
+/**
+ * Zero-cost video avatar: two pre-rendered HeyGen clips (idle + talking),
+ * cross-faded on the patient's speaking state. Used whenever the live
+ * LiveAvatar stream is not connected; falls back to the portrait if missing.
+ */
+function useLoopVideo(scenario: ScenarioSummary, speaking: boolean, enabled: boolean) {
+  const idleRef = useRef<HTMLVideoElement | null>(null);
+  const talkingRef = useRef<HTMLVideoElement | null>(null);
+  const [ready, setReady] = useState({ idle: false, talking: false });
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setReady({ idle: false, talking: false });
+    setFailed(false);
+  }, [scenario.loopVideo?.idle, scenario.loopVideo?.talking]);
+
+  useEffect(() => {
+    const talking = talkingRef.current;
+    if (!enabled || !talking || !ready.talking) return;
+    if (speaking) {
+      // Start from a random point so repeated replies don't look identical.
+      if (Number.isFinite(talking.duration) && talking.duration > 2) talking.currentTime = Math.random() * (talking.duration - 1.5);
+      void talking.play().catch(() => undefined);
+    } else {
+      talking.pause();
+    }
+  }, [enabled, ready.talking, speaking]);
+
+  const available = enabled && Boolean(scenario.loopVideo) && !failed && ready.idle && ready.talking;
+  return { idleRef, talkingRef, available, setReady, setFailed };
+}
+
 export function AvatarStage({ scenario, videoRef, avatarStatus, speaking, thinking, painScore }: Props) {
   const live = avatarStatus === 'connected';
+  const loop = useLoopVideo(scenario, speaking, !live);
+  const showLoop = !live && loop.available;
+
+  const statusText = live ? STATUS_COPY.connected : showLoop ? 'HeyGen video avatar' : STATUS_COPY[avatarStatus];
+
   return (
     <section className={`avatar-stage ${speaking ? 'is-speaking' : ''}`} aria-label={`${scenario.patient.name} video`}>
       <video ref={videoRef} className={`avatar-video ${live ? 'visible' : ''}`} autoPlay playsInline />
-      {!live && <img className="avatar-portrait" src={scenario.image} alt={`${scenario.patient.name}, simulated patient`} />}
+
+      {scenario.loopVideo && !live && (
+        <>
+          <video
+            ref={loop.idleRef}
+            className={`loop-video ${showLoop ? 'visible' : ''}`}
+            src={scenario.loopVideo.idle}
+            muted
+            loop
+            autoPlay
+            playsInline
+            preload="auto"
+            onLoadedData={() => loop.setReady((r) => ({ ...r, idle: true }))}
+            onError={() => loop.setFailed(true)}
+          />
+          <video
+            ref={loop.talkingRef}
+            className={`loop-video talking ${showLoop && speaking ? 'visible' : ''}`}
+            src={scenario.loopVideo.talking}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onLoadedData={() => loop.setReady((r) => ({ ...r, talking: true }))}
+            onError={() => loop.setFailed(true)}
+          />
+        </>
+      )}
+
+      {!live && !showLoop && <img className="avatar-portrait" src={scenario.image} alt={`${scenario.patient.name}, simulated patient`} />}
 
       <div className="stage-overlay top">
-        <span className={`live-pill ${live ? 'live' : ''}`}>
-          <span className="pulse" /> {STATUS_COPY[avatarStatus]}
+        <span className={`live-pill ${live || showLoop ? 'live' : ''}`}>
+          <span className="pulse" /> {statusText}
         </span>
         {painScore !== undefined && (
           <span className="pain-pill" title="Patient-reported pain">

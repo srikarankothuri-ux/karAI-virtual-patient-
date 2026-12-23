@@ -33,6 +33,7 @@ __pycache__/
 *.jpeg
 *.webp
 *.mp4
+!public/avatar/*.mp4
 *.mp3
 *.webm
 

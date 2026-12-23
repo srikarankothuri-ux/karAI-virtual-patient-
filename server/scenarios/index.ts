@@ -7,6 +7,8 @@ import type { ScenarioDefinition } from './types.js';
 
 export const DEFAULT_LIVEAVATAR_ID = '16fa777a-6976-463e-b577-bbfc95c6bfe0';
 export const DEFAULT_LIVEAVATAR_VOICE_ID = '9c8b542a-bf5c-4f4c-9011-75c79a274387';
+/** HeyGen clips produced by `npx tsx scripts/heygen-clips.ts`. The UI falls back to the portrait if absent. */
+export const DEFAULT_LOOP_VIDEO = { idle: '/avatar/idle.mp4', talking: '/avatar/talking.mp4' };
 
 const REGISTRY: ReadonlyMap<string, ScenarioDefinition> = new Map(
   [appendicitis, acuteCoronarySyndrome, pulmonaryEmbolism].map((s) => [s.id, s]),
@@ -38,6 +40,7 @@ export function toSummary(s: ScenarioDefinition): ScenarioSummary {
     presentingComplaint: s.presentingComplaint,
     learningObjectives: s.learningObjectives,
     image: s.avatar.image,
+    loopVideo: s.avatar.loopVideo ?? DEFAULT_LOOP_VIDEO,
   };
 }
 

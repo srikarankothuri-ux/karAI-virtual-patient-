@@ -72,7 +72,7 @@ export interface ScenarioDefinition {
   patient: { name: string; age: number; sex: 'male' | 'female'; occupation: string };
   presentingComplaint: string;
   learningObjectives: string[];
-  avatar: { image: string; ttsVoice: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer'; liveAvatarId?: string; liveAvatarVoiceId?: string };
+  avatar: { image: string; ttsVoice: 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer'; liveAvatarId?: string; liveAvatarVoiceId?: string; loopVideo?: { idle: string; talking: string } };
   persona: {
     openingLine: string;
     /** Always-in-context narrative of the presenting complaint, in the patient's voice. */
