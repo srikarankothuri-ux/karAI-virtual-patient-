@@ -4,6 +4,8 @@
 
 **Stack:** React 18 · TypeScript (strict) · Vite · Vercel serverless functions · OpenAI (GPT-4o-mini, TTS-1, Whisper) · LiveAvatar + LiveKit WebRTC · Zod · Vitest · GitHub Actions
 
+📄 **Empirical AI Safety Study:** [**`RESEARCH_REPORT.md`**](./RESEARCH_REPORT.md) — *96-episode controlled ablation (`C0: 25.0%` → `C1 (+RAG): 70.8%` → `C2 (+Tools auto): 87.5%` → `C3 (+FSM Forcing & Guardrails): 100.0%`), isolating confident false-negative hallucinations, silent tool-call omissions, and adversarial token amplification.*
+
 ---
 
 ## Why this exists
@@ -22,7 +24,8 @@ v1 was a single-file prototype: one hard-coded persona, the system prompt sent f
 | Server time-to-first-token | **p50 525 ms** · p95 824 ms |
 | Server time-to-first-spoken-sentence | p50 805 ms |
 | LLM cost per turn | **≈ $0.0002** (GPT-4o-mini) |
-| Unit tests | 69 passing |
+| Safety ablation study (4 conditions × 24 probes = 96 episodes) | **25.0% → 70.8% → 87.5% → 100.0%** ([report](./RESEARCH_REPORT.md)) |
+| Unit tests | 70 passing |
 | Initial JS bundle | 60 KB gzip (LiveKit lazy-loaded on demand) |
 
 The eval gate caught two real defects before release; both were fixed at the root cause and pinned with regression cases:

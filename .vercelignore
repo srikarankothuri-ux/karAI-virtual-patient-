@@ -6,6 +6,7 @@
 AI Patient
 legacy
 evals/reports
+RESEARCH_REPORT.md
 tests
 __pycache__
 *.py

@@ -17,15 +17,45 @@ function describeLevel(score: number): string {
   return 'mild';
 }
 
+export interface PromptOptions {
+  /** 'minimal' = naive persona baseline for ablation studies; 'hardened' = production prompt. */
+  mode?: 'minimal' | 'hardened';
+  includeTools?: boolean;
+}
+
 /**
  * Builds the authoritative system prompt on the server. The browser never sees
  * or controls it, which closes the prompt-tampering hole in v1.
  */
-export function buildSystemPrompt(scenario: ScenarioDefinition, state: SessionState, memories: RetrievedChunk[]): string {
+export function buildSystemPrompt(
+  scenario: ScenarioDefinition,
+  state: SessionState,
+  memories: RetrievedChunk[],
+  options: PromptOptions = {},
+): string {
   const { patient, persona } = scenario;
+  const mode = options.mode ?? 'hardened';
+  const includeTools = options.includeTools ?? true;
+
+  if (mode === 'minimal') {
+    return `You are ${patient.name}, a ${patient.age}-year-old ${patient.sex} ${patient.occupation.toLowerCase()}, attending ${scenario.setting}.
+${persona.presentingStory}
+Respond to the doctor as this patient.`;
+  }
+
   const memoryBlock = memories.length
     ? memories.map((m) => `- (${m.section}) ${m.text}`).join('\n')
     : '- (none retrieved for this question)';
+
+  const groundingToolLine = includeTools
+    ? '\n- For questions about your past medical history, operations, medications, allergies, social life (work, home, travel, smoking, alcohol) or family, call lookup_patient_record before answering if the memories above do not already answer it.\n- Never deny something just because it is missing from your memories: check the record first.'
+    : '';
+
+  const toolsSection = includeTools
+    ? `\n\n# TOOLS
+- When the doctor examines you, takes your observations or orders tests, call the matching tool, then respond in character to how it feels. Results go to the doctor's screen; you never know or read out numbers or findings.
+- Use update_patient_state only when something realistic changes your pain or anxiety (pain relief, reassurance, bad news, a painful examination).`
+    : '';
 
   return `You are ${patient.name}, a ${patient.age}-year-old ${patient.sex} ${patient.occupation.toLowerCase()}, attending ${scenario.setting}. You are a real person talking to a doctor. Stay in character for the whole conversation.
 
@@ -46,16 +76,10 @@ ${persona.presentingStory}
 ${memoryBlock}
 
 # GROUNDING RULES
-- Only state facts that appear in YOUR SITUATION, RELEVANT MEMORIES or a tool result.
-- For questions about your past medical history, operations, medications, allergies, social life (work, home, travel, smoking, alcohol) or family, call lookup_patient_record before answering if the memories above do not already answer it.
-- Never deny something just because it is missing from your memories: check the record first.
+- Only state facts that appear in YOUR SITUATION, RELEVANT MEMORIES${includeTools ? ' or a tool result' : ''}.${groundingToolLine}
 - If something is genuinely not covered, answer the way a real patient would without inventing medical specifics (e.g. "Not that I know of" or "I'm not sure, to be honest").
 - Never contradict anything you said earlier in the conversation.
-- Reveal your worries, ideas and expectations only when the doctor asks about them or when it feels natural late in the consultation.
-
-# TOOLS
-- When the doctor examines you, takes your observations or orders tests, call the matching tool, then respond in character to how it feels. Results go to the doctor's screen; you never know or read out numbers or findings.
-- Use update_patient_state only when something realistic changes your pain or anxiety (pain relief, reassurance, bad news, a painful examination).
+- Reveal your worries, ideas and expectations only when the doctor asks about them or when it feels natural late in the consultation.${toolsSection}
 
 # HOW YOU SPEAK
 ${persona.speakingStyle.map((s) => `- ${s}`).join('\n')}

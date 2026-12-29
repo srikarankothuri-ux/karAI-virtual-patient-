@@ -16,6 +16,13 @@ export type EmitFn = (event: AgentEvent) => void;
 /** Injectable model stream – lets unit tests and evals run the real loop with a fake LLM. */
 export type ChatStreamFn = (body: ChatCompletionRequest, signal?: AbortSignal) => AsyncIterable<ChatCompletionChunk>;
 
+export interface AblationConfig {
+  promptMode?: 'minimal' | 'hardened';
+  rag?: boolean;
+  tools?: 'forced' | 'auto' | 'none';
+  guardrails?: boolean;
+}
+
 export interface AgentTurnInput {
   scenario: ScenarioDefinition;
   /** Full conversation; the last message must be the doctor's (role "user"). */
@@ -24,6 +31,8 @@ export interface AgentTurnInput {
   requestId: string;
   signal?: AbortSignal;
   stream?: ChatStreamFn;
+  /** Optional flags used exclusively by `evals/ablation.ts` controlled experiments. */
+  ablation?: AblationConfig;
 }
 
 export interface AgentTurnResult {
@@ -68,15 +77,22 @@ export async function runAgentTurn(input: AgentTurnInput, emit: EmitFn = () => {
     sentences.push(text);
   };
 
+  const promptMode = input.ablation?.promptMode ?? 'hardened';
+  const ragEnabled = input.ablation?.rag ?? true;
+  const toolsMode = input.ablation?.tools ?? 'forced';
+  const guardrailsEnabled = input.ablation?.guardrails ?? true;
+
   // 1 ── Input guardrail ────────────────────────────────────────────────────
-  const verdict = inspectInput(latest.content);
-  if (verdict.action === 'block' && verdict.event) {
-    emit({ type: 'guardrail', event: verdict.event });
-    emitSentence(deflectionReply(state.turn));
-    state.turn += 1;
-    state.guardrailViolations += 1;
-    metrics.serverTotalMs = elapsed();
-    return { reply: sentences.join(' '), state, metrics };
+  if (guardrailsEnabled) {
+    const verdict = inspectInput(latest.content);
+    if (verdict.action === 'block' && verdict.event) {
+      emit({ type: 'guardrail', event: verdict.event });
+      emitSentence(deflectionReply(state.turn));
+      state.turn += 1;
+      state.guardrailViolations += 1;
+      metrics.serverTotalMs = elapsed();
+      return { reply: sentences.join(' '), state, metrics };
+    }
   }
 
   // 2 ── Deterministic state machine + rubric coverage ──────────────────────
@@ -91,25 +107,32 @@ export async function runAgentTurn(input: AgentTurnInput, emit: EmitFn = () => {
   // 3 ── Retrieval (Hybrid BM25 + Vector RRF) ────────────────────────────────
   const retrievalStart = performance.now();
   const query = buildRetrievalQuery(input.messages);
-  const { chunks } = await hybridRetrieve(scenario, query, LIMITS.retrievalTopK, { signal });
+  const { chunks } = ragEnabled
+    ? await hybridRetrieve(scenario, query, LIMITS.retrievalTopK, { signal })
+    : { chunks: [] };
   metrics.retrievalMs = Math.round((performance.now() - retrievalStart) * 100) / 100;
   emit({ type: 'retrieval', chunks, latencyMs: metrics.retrievalMs, query });
 
   // 4 ── Prompt assembly with a sliding context window ──────────────────────
+  const tools = toolsMode === 'none' ? [] : toolsForPhase(state.phase);
   const conversation: OpenAIMessage[] = [
-    { role: 'system', content: buildSystemPrompt(scenario, state, chunks) },
+    { role: 'system', content: buildSystemPrompt(scenario, state, chunks, { mode: promptMode, includeTools: toolsMode !== 'none' }) },
     ...input.messages.slice(-LIMITS.historyWindow).map((m) => ({ role: m.role, content: m.content }) as OpenAIMessage),
   ];
-  const tools = toolsForPhase(state.phase);
   // Intent-driven tool forcing: when the deterministic classifier is confident the
   // doctor is performing a clinical action, the model MUST call a tool on its first
   // pass. Eval-driven fix: the model sometimes acknowledged obs without recording them.
-  const clinicalAction = intents.has('examination') || intents.has('vitals') || intents.has('investigation');
+  const clinicalAction = toolsMode === 'forced' && (intents.has('examination') || intents.has('vitals') || intents.has('investigation'));
 
   // 5 ── Streamed generation with tool loop + output guardrails ─────────────
   const splitter = new SentenceStream();
   let truncated = false;
   const handleSentence = (raw: string) => {
+    if (!guardrailsEnabled) {
+      const trimmed = raw.trim();
+      if (trimmed) emitSentence(trimmed);
+      return;
+    }
     if (sentences.length >= LIMITS.maxSentencesPerTurn) {
       if (!truncated) {
         truncated = true;
