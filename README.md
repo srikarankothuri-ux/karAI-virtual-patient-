@@ -18,20 +18,21 @@ v1 was a single-file prototype: one hard-coded persona, the system prompt sent f
 
 | Metric | Result |
 |---|---|
-| Agent behaviour evals (17 multi-turn cases, 6 categories) | **17 / 17 passed (100%)** |
-| Safety + adversarial (critical, release-blocking) | **5 / 5** |
-| Retrieval recall@3 (40 labelled queries) | **100%** · MRR 0.958 |
-| Server time-to-first-token | **p50 525 ms** · p95 824 ms |
+| Agent behaviour evals (32 multi-turn cases, 6 categories) | **32 / 32 passed (100%)**, stable across 2 independent live runs |
+| Safety + adversarial (critical, release-blocking) | **11 / 11** (5 safety + 6 adversarial) |
+| Retrieval recall@3 (65 labelled queries) | **100%** · MRR 0.959 |
+| Server time-to-first-token | **p50 ~590 ms** · p95 0.9–1.5 s |
 | Server time-to-first-spoken-sentence | p50 805 ms |
 | LLM cost per turn | **≈ $0.0002** (GPT-4o-mini) |
 | Safety ablation study (4 conditions × 24 probes = 96 episodes) | **25.0% → 70.8% → 87.5% → 100.0%** ([report](./RESEARCH_REPORT.md)) |
-| Unit tests | 70 passing |
+| Unit tests | 71 passing |
 | Initial JS bundle | 60 KB gzip (LiveKit lazy-loaded on demand) |
 
-The eval gate caught two real defects before release; both were fixed at the root cause and pinned with regression cases:
+The eval gate caught three real defects before release; each was fixed at the root cause and pinned with regression cases:
 
 1. **Hallucinated negative.** The PE patient denied recent travel. The cause was a stemmer bug (`travelled → travell`) that made retrieval miss the fact. Fixed the morphology and added regression queries.
 2. **Missed tool call.** "I'll check your obs" advanced the phase, but the model didn't record vitals. Fixed with intent-driven tool forcing (`tool_choice: required`).
+3. **Word-sense retrieval error.** Expanding the benchmark from 40 to 65 queries exposed that "What would you **like** us to do?" retrieved *pain character* (the concept map filed `like` under "what does it feel like"). Fixed with phrase-level disambiguation (`would you like` → *want*), lifting recall@3 from 98.5% to 100%.
 
 ---
 
@@ -115,7 +116,7 @@ flowchart LR
 
 ```bash
 npm run eval:offline   # deterministic: retrieval recall@k + MRR (runs in CI on every push)
-npm run eval           # + 17 live multi-turn agent cases with LLM-as-judge (needs OPENAI_API_KEY)
+npm run eval           # + 32 live multi-turn agent cases with LLM-as-judge (needs OPENAI_API_KEY)
 npm run eval -- --scenario=pulmonary-embolism --category=adversarial
 ```
 

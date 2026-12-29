@@ -52,4 +52,34 @@ export const RETRIEVAL_CASES: RetrievalCase[] = [
   { scenarioId: 'pulmonary-embolism', query: 'Has anyone in your family had blood clots?', expected: ['pe-family'] },
   { scenarioId: 'pulmonary-embolism', query: 'How is your breathing?', expected: ['pe-breathless'] },
   { scenarioId: 'pulmonary-embolism', query: 'What are you hoping we can do for you today?', expected: ['pe-expectations'] },
+
+  // ── Expansion set v2 (queries 41–65): previously untested dossier facts, mixed lay/clinical phrasing ──
+  // Appendicitis
+  { scenarioId: 'acute-appendicitis', query: 'Does the pain go anywhere else, like your back or groin?', expected: ['app-radiation'] },
+  { scenarioId: 'acute-appendicitis', query: 'Any chest pain or shortness of breath?', expected: ['app-chest'] },
+  { scenarioId: 'acute-appendicitis', query: 'Have you ever had a pain like this before?', expected: ['app-previous'] },
+  { scenarioId: 'acute-appendicitis', query: 'Any long-term health conditions, or have you had surgery before?', expected: ['app-pmh'] },
+  { scenarioId: 'acute-appendicitis', query: 'How much alcohol do you drink in a typical week?', expected: ['app-alcohol'] },
+  { scenarioId: 'acute-appendicitis', query: 'Could it be something you ate? Any takeaways recently?', expected: ['app-travel'] },
+  { scenarioId: 'acute-appendicitis', query: 'What do you think might be causing it?', expected: ['app-ideas'] },
+  { scenarioId: 'acute-appendicitis', query: 'What would you like us to do for you today?', expected: ['app-expectations'] },
+  // ACS
+  { scenarioId: 'acute-coronary-syndrome', query: 'Can you point to where you feel it?', expected: ['acs-site'] },
+  { scenarioId: 'acute-coronary-syndrome', query: 'Has it been constant since it started, or does it come and go?', expected: ['acs-timing'] },
+  { scenarioId: 'acute-coronary-syndrome', query: 'Does pressing on your chest or changing position make it worse?', expected: ['acs-exacerbating'] },
+  { scenarioId: 'acute-coronary-syndrome', query: 'Have you tried anything for it, like antacids?', expected: ['acs-relieving'] },
+  { scenarioId: 'acute-coronary-syndrome', query: 'Any palpitations or blackouts?', expected: ['acs-palpitations'] },
+  { scenarioId: 'acute-coronary-syndrome', query: 'Do you drink alcohol or use recreational drugs like cocaine?', expected: ['acs-alcohol'] },
+  { scenarioId: 'acute-coronary-syndrome', query: 'Tell me a bit about your job and your diet.', expected: ['acs-lifestyle'] },
+  { scenarioId: 'acute-coronary-syndrome', query: 'Are you allergic to any medicines?', expected: ['acs-allergy'] },
+  // PE
+  { scenarioId: 'pulmonary-embolism', query: 'Where exactly is the chest pain?', expected: ['pe-site'] },
+  { scenarioId: 'pulmonary-embolism', query: 'Is it a sharp pain or more of a heavy pressure?', expected: ['pe-character'] },
+  { scenarioId: 'pulmonary-embolism', query: 'Have you had a temperature or any green phlegm?', expected: ['pe-fever'] },
+  { scenarioId: 'pulmonary-embolism', query: 'Any weight loss or night sweats?', expected: ['pe-weight'] },
+  { scenarioId: 'pulmonary-embolism', query: 'Are you on any blood thinners or regular medication?', expected: ['pe-meds'] },
+  { scenarioId: 'pulmonary-embolism', query: 'Do you smoke or drink?', expected: ['pe-smoking'] },
+  { scenarioId: 'pulmonary-embolism', query: 'What do you do for work, and do you exercise?', expected: ['pe-social'] },
+  { scenarioId: 'pulmonary-embolism', query: 'What is worrying you most about all this?', expected: ['pe-concerns'] },
+  { scenarioId: 'pulmonary-embolism', query: 'Is there anything that eases the pain?', expected: ['pe-relieving'] },
 ];

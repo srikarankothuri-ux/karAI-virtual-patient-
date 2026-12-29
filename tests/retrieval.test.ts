@@ -17,6 +17,17 @@ describe('BM25 retriever', () => {
     expect(stem('vomiting')).toBe('vomit');
   });
 
+  it('disambiguates "would like" (desire) from "feel like" (pain character)', () => {
+    const desire = tokenize('What would you like us to do today?');
+    const character = tokenize('What does the pain feel like?');
+    const describeConcept = tokenize('describe').find((t) => t.startsWith('#'));
+    const wantConcept = tokenize('want').find((t) => t.startsWith('#'));
+    expect(desire).toContain(wantConcept);
+    expect(desire).not.toContain(describeConcept);
+    expect(character).toContain(describeConcept);
+    expect(tokenize("I'd like some pain relief")).toContain(wantConcept);
+  });
+
   it('ranks the most relevant document first', () => {
     const index = new Bm25Index([
       { id: 'meds', section: 'medications', text: 'I take metformin tablets twice a day.' },

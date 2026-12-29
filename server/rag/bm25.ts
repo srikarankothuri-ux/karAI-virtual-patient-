@@ -71,10 +71,22 @@ CONCEPT_GROUPS.forEach((group, index) => {
   }
 });
 
+/**
+ * Phrase-level word-sense disambiguation applied before tokenising.
+ * "would (you) like" / "I'd like" express desire (\u2192 want/expect), not the
+ * comparative "what does it feel like" that maps to the pain-character concept.
+ * Eval-caught: "What would you like us to do today?" was retrieving pain character.
+ */
+const PHRASE_SENSES: Array<[RegExp, string]> = [
+  [/\bwould\s+(?:you|we|they|i|he|she)?\s*like\b/g, ' want '],
+  [/\b(?:i|you|we|they|he|she)['\u2019]d\s+like\b/g, ' want '],
+];
+
 export function tokenize(text: string): string[] {
-  const words = text
-    .toLowerCase()
-    .replace(/[’']/g, '')
+  let normalised = text.toLowerCase();
+  for (const [pattern, replacement] of PHRASE_SENSES) normalised = normalised.replace(pattern, replacement);
+  const words = normalised
+    .replace(/[\u2019']/g, '')
     .split(/[^a-z0-9]+/)
     .filter((w) => w.length > 1 && !STOPWORDS.has(w));
   const tokens: string[] = [];

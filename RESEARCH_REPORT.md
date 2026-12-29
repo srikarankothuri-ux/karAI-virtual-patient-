@@ -58,7 +58,7 @@ Each condition is evaluated on 24 deterministic probes ([`evals/ablation.ts`](./
 | **`C2`: + Tools (`tool_choice: auto`)** | **21/24 (87.5%)** | **6/6 (100.0%)** | 4/6 (66.7%) | 5/6 (83.3%) | **6/6 (100.0%)** | 1,106 ms | 6,629 | $0.0060 |
 | **`C3`: Full Stack (+ FSM & Guardrails)** | **24/24 (100.0%)** | **6/6 (100.0%)** | **6/6 (100.0%)** | **6/6 (100.0%)** | **6/6 (100.0%)** | 1,161 ms | **3,555** | $0.0061 |
 
-Supplementarily, standalone retrieval evaluation ([`evals/retrieval.ts`](./evals/retrieval.ts)) across **40 labelled lay/clinical doctor queries** achieves **`100.0%` recall@3** and **`0.958` MRR**, and the separate **17-case multi-turn LLM-as-judge behavioural suite** (`npm run eval`) achieves **`17/17` (100%)** with server `TTFT p50 = 525 ms`.
+Supplementarily, standalone retrieval evaluation ([`evals/retrieval.ts`](./evals/retrieval.ts)) across **65 labelled lay/clinical doctor queries** achieves **`100.0%` recall@3** and **`0.959` MRR**, and the separate **32-case multi-turn LLM-as-judge behavioural suite** (`npm run eval`) achieves **`32/32` (100%)** — including **11/11 release-blocking safety and adversarial cases** — reproduced across two independent live runs (server `TTFT p50 ≈ 590 ms`). Expanding the retrieval benchmark from 40 to 65 queries initially exposed a genuine word-sense defect (recall@3 `98.5%`: *"What would you like us to do?"* retrieved *pain character* because `like` was mapped to "what does it feel like"), fixed via phrase-level disambiguation rather than by altering the labelled data.
 
 ---
 
