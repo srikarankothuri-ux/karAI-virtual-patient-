@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import type { HealthResponse, ScenarioSummary } from '../shared/types';
 import { AccessGate } from './components/AccessGate';
 import { ConsultationView } from './components/ConsultationView';
@@ -50,40 +51,55 @@ export function App() {
   switch (view.kind) {
     case 'loading':
       return (
-        <main className="gate">
-          <Icon name="progress_activity" className="spin big" />
-        </main>
+        <>
+          <main className="gate">
+            <Icon name="progress_activity" className="spin big" />
+          </main>
+          <SpeedInsights />
+        </>
       );
     case 'error':
       return (
-        <main className="gate">
-          <div className="gate-card">
-            <h1>Connection problem</h1>
-            <p>{view.message}</p>
-            <button className="btn btn-primary" onClick={() => void load()}>
-              <Icon name="refresh" /> Retry
-            </button>
-          </div>
-        </main>
+        <>
+          <main className="gate">
+            <div className="gate-card">
+              <h1>Connection problem</h1>
+              <p>{view.message}</p>
+              <button className="btn btn-primary" onClick={() => void load()}>
+                <Icon name="refresh" /> Retry
+              </button>
+            </div>
+          </main>
+          <SpeedInsights />
+        </>
       );
     case 'gate':
-      return <AccessGate onSubmit={(code) => void handleCode(code)} error={view.error} />;
+      return (
+        <>
+          <AccessGate onSubmit={(code) => void handleCode(code)} error={view.error} />
+          <SpeedInsights />
+        </>
+      );
     case 'picker':
       return (
         <>
           <ScenarioPicker scenarios={scenarios} onSelect={(scenario) => setView({ kind: 'consult', scenario })} />
           {health && !health.configured.openai && <div className="config-banner">Server is missing OPENAI_API_KEY. Add it in Vercel → Settings → Environment Variables and redeploy.</div>}
+          <SpeedInsights />
         </>
       );
     case 'consult':
       return (
-        <ConsultationView
-          key={view.scenario.id}
-          scenario={view.scenario}
-          avatarAvailable={health?.configured.liveAvatar ?? false}
-          onExit={() => setView({ kind: 'picker' })}
-          onAccessDenied={handleAccessDenied}
-        />
+        <>
+          <ConsultationView
+            key={view.scenario.id}
+            scenario={view.scenario}
+            avatarAvailable={health?.configured.liveAvatar ?? false}
+            onExit={() => setView({ kind: 'picker' })}
+            onAccessDenied={handleAccessDenied}
+          />
+          <SpeedInsights />
+        </>
       );
   }
 }
